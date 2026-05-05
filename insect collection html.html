@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+<title>Insect Collection · Khulna University</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #0e0d0b;
+    color: #e8e0d0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    line-height: 1.4;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* simple grain overlay that doesn't block clicks */
+  .grain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    z-index: 9999;
+  }
+
+  header {
+    padding: 40px 24px 30px;
+    border-bottom: 1px solid #2e2a22;
+    background: #0e0d0b;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c8873a;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  h1 em {
+    font-style: italic;
+    color: #f0a84e;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #9a9080;
+    margin-top: 8px;
+  }
+  .stats {
+    display: flex;
+    gap: 28px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: left;
+  }
+  .stat-n {
+    font-size: 32px;
+    font-weight: 700;
+    color: #f0a84e;
+    line-height: 1;
+  }
+  .stat-l {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #5a5248;
+  }
+
+  .controls {
+    padding: 16px 24px;
+    background: #161410;
+    border-bottom: 1px solid #2e2a22;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 34px;
+    background: #1e1b16;
+    border: 1px solid #2e2a22;
+    border-radius: 8px;
+    color: #e8e0d0;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .search-wrap::before {
+    content: '🔍';
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    font-size: 14px;
+    opacity: 0.6;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 40px;
+    background: transparent;
+    border: 1px solid #2e2a22;
+    color: #9a9080;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.1s;
+  }
+  .filter-btn.active {
+    background: #c8873a;
+    border-color: #c8873a;
+    color: #111;
+  }
+  .count-badge {
+    font-size: 12px;
+    color: #5a5248;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: #2e2a22;
+  }
+  .card {
+    background: #1a1814;
+    padding: 18px;
+    cursor: pointer;
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: rgba(200,135,58,0.2);
+  }
+  .card:active {
+    background: #2a2520;
+  }
+  .card-num {
+    font-size: 11px;
+    color: #5a5248;
+    text-align: right;
+    margin-bottom: 6px;
+  }
+  .order-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: #2a1f40;
+    color: #b08af0;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .order-Coleoptera { background: #1a2a1a; color: #7ac07a; }
+  .order-Hemiptera { background: #2a1a1a; color: #e08080; }
+  .order-Hymenoptera { background: #2a2210; color: #d4a84a; }
+  .order-Diptera { background: #1a2228; color: #7ab0c8; }
+  .order-Odonata { background: #102228; color: #60c0c8; }
+  .order-Orthoptera { background: #1a2a10; color: #90c860; }
+  .order-Blattodea { background: #201a10; color: #b09060; }
+  .order-Lepidoptera { background: #2a1f40; color: #b08af0; }
+
+  .cn {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f2ead8;
+    text-decoration: none;
+    display: block;
+    margin: 4px 0 2px;
+  }
+  .sn {
+    font-style: italic;
+    font-size: 13px;
+    color: #9a9080;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .tax-pills {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: #1e1b16;
+    border: 1px solid #2e2a22;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    color: #9a9080;
+    text-decoration: none;
+  }
+  .eco-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 8px 0;
+  }
+  .eco-key {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: #5a5248;
+    letter-spacing: 1px;
+  }
+  .eco-val {
+    font-size: 12px;
+    color: #b0a898;
+  }
+  .doc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #5a5248;
+  }
+  .doc-link {
+    color: #c8873a;
+    text-decoration: none;
+    font-size: 10px;
+    border: 1px solid #3a2e1a;
+    padding: 4px 8px;
+    border-radius: 20px;
+  }
+
+  /* Modal — simple and reliable */
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.92);
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .modal.active {
+    visibility: visible;
+    opacity: 1;
+  }
+  .modal-inner {
+    background: #161410;
+    max-width: 500px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 28px;
+    padding: 24px;
+    border: 1px solid #c8873a;
+  }
+  .modal-close {
+    float: right;
+    font-size: 28px;
+    cursor: pointer;
+    color: #9a9080;
+    margin-top: -8px;
+  }
+  .modal-cn {
+    font-size: 26px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .modal-sn {
+    font-style: italic;
+    font-size: 16px;
+    color: #f0a84e;
+    margin-bottom: 20px;
+  }
+  .modal-detail {
+    margin: 12px 0;
+    border-bottom: 1px solid #2e2a22;
+    padding-bottom: 8px;
+  }
+  .modal-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #c8873a;
+  }
+  .modal-value {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .modal-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .modal-btn {
+    background: #1e1b16;
+    border: 1px solid #c8873a;
+    padding: 8px 16px;
+    border-radius: 40px;
+    color: #f0a84e;
+    text-decoration: none;
+    font-size: 12px;
+  }
+
+  #no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: #5a5248;
+    display: none;
+  }
+
+  footer {
+    padding: 24px;
+    border-top: 1px solid #2e2a22;
+    font-size: 11px;
+    color: #5a5248;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    header { padding: 24px 16px; }
+    .controls { padding: 12px 16px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="eyebrow">Introductory Entomology Sessional & Fieldwork</div>
+  <h1>Insect <em>Collection</em></h1>
+  <div class="subtitle">Agrotechnology Discipline, Khulna University · Tap any card</div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search by name, family, order…">
+  </div>
+  <div class="filter-group" id="filterGroup"></div>
+  <div class="count-badge" id="countBadge">0 shown</div>
+</div>
+
+<div id="grid" class="grid"></div>
+<div id="no-results">No specimens match your search.</div>
+
+<footer>
+  <div>Agrotechnology Discipline · Khulna University</div>
+  <div>Student IDs: 250801, 250811, 250824, 250828, 250830, 250835, 250839</div>
+  <div>📂 HTML by Afsan Ayon (250801) – Entomology Reference Collection</div>
+  <div style="margin-top:6px;">Field data | pinned specimens | 87 unique species · 128 displayed entries</div>
+</footer>
+
+<div id="modal" class="modal">
+  <div class="modal-inner">
+    <div class="modal-close" id="modalClose">✕</div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ---------- 87 SPECIES (cleaned and corrected) ----------
+const speciesData = [
+  [1,"Ceylon Blue Glassy Tiger","Ideopsis similis","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","23/03/26"],
+  [2,"Common Mormon","Papilio polytes","Papilionidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","21/04/26"],
+  [3,"Carpenter Bee","Xylocopa virginica","Apidae","Hymenoptera","Pollinator; wood borer","Wooden structures, gardens","22/04/26"],
+  [4,"Tropical Carpenter Bee","Xylocopa latipes","Apidae","Hymenoptera","Pollinator; wood borer","Wooden structures, gardens","24/04/26"],
+  [5,"Peacock Pansy","Junonia almana","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","17/03/26"],
+  [6,"Citrus Swallowtail","Papilio demodocus","Papilionidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","26/03/26"],
+  [7,"Plain Tiger Butterfly","Danaus chrysippus","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","28/04/26"],
+  [8,"Stink Bug","Plautia crossota","Pentatomidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","29/03/26"],
+  [9,"Common Red Soldier Beetle","Rhagonycha fulva","Cantharidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","27/04/26"],
+  [10,"Ladybird Beetle","Coccinella septempunctata","Coccinellidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","01/04/26"],
+  [11,"Mexican Bean Beetle","Epilachna varivestis","Coccinellidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","02/03/26"],
+  [12,"Shield Bug","Nezara viridula","Pentatomidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","01/05/26"],
+  [13,"Seed Bug","Spilostethus pandurus","Lygaeidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","05/03/26"],
+  [14,"Pond Adjutant","Aethriamanta gracilis","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","03/04/26"],
+  [15,"Darth Maul Bug","Spilostethus hospes","Lygaeidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","04/04/26"],
+  [16,"Ropalidia Paper Wasp","Ropalidia brevita","Vespidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","27/04/26"],
+  [17,"Mango Stem Borer Beetle","Batocera rufomaculata","Cerambycidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","20/03/26"],
+  [18,"Winged Reproductive Ant","Camponotus compressus","Formicidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","29/03/26"],
+  [19,"Indian Meal Moth","Plodia interpunctella","Pyralidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","01/05/26"],
+  [20,"Clothes Moth","Tineola bisselliella","Tineidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","01/04/26"],
+  [21,"German Cockroach","Blattella germanica","Ectobiidae","Blattodea","Omnivore; indoor pest","Kitchens, restaurants, buildings","02/03/26"],
+  [22,"Carpenter Ant","Camponotus compressus","Formicidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","04/04/26"],
+  [23,"White-Cheeked Carpenter Bee","Xylocopa aestuans","Apidae","Hymenoptera","Pollinator; wood borer","Wooden structures, gardens","05/03/26"],
+  [24,"Golden-Winged Bamboo Carpenter Bee","Xylocopa auripennis","Apidae","Hymenoptera","Pollinator; bamboo borer","Bamboo forests, gardens","03/04/26"],
+  [25,"Jewel Bug / Lychee Shield Bug","Chrysocoris stollii","Scutelleridae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","08/03/26"],
+  [26,"Meadow Spittlebug","Philaenus spumarius","Aphrophoridae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","06/04/26"],
+  [27,"Bean Plataspid / Kudzu Bug","Megacopta cribraria","Plataspidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","07/04/26"],
+  [28,"Cucurbit Beetle","Aulacophora indica","Chrysomelidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","09/04/26"],
+  [29,"Alder Leaf Beetle","Agelastica alni","Chrysomelidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","02/03/26"],
+  [30,"Green Tortoise Beetle","Cassida circumdata","Chrysomelidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","01/05/26"],
+  [31,"Mediterranean Green Stink Bug","Acrosternum heegeri","Pentatomidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","13/04/26"],
+  [32,"28-Spotted Potato Ladybird","Henosepilachna vigintioctopunctata","Coccinellidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","14/03/26"],
+  [33,"Stink Bug","Carbula crassiventris","Pentatomidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","12/04/26"],
+  [34,"Furcated Tortoise Beetle","Aspidimorpha furcata","Chrysomelidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","17/03/26"],
+  [35,"Deer Broad-Nosed Weevil","Polydrusus cervinus","Curculionidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","15/04/26"],
+  [36,"Coastal Groundbug","Beosus maritimus","Rhyparochromidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","16/04/26"],
+  [37,"Tropical Paper Wasp","Polistes stigma","Vespidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","18/04/26"],
+  [38,"Common Milkweed Bug","Lygaeus kalmii","Lygaeidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","19/04/26"],
+  [39,"Small Transverse Ladybird Beetle","Coccinella transversalis","Coccinellidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","20/03/26"],
+  [40,"Golden Tortoise Beetle","Charidotella sexpunctata","Chrysomelidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","18/04/26"],
+  [41,"Boxelder Bug Nymph","Boisea spp.","Rhopalidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","12/04/26"],
+  [42,"Pied Paddy Skimmer","Neurothemis tullia","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","13/04/26"],
+  [43,"Winged Termite (Alate)","Termitidae spp.","Termitidae","Blattodea","Decomposer; wood feeder","Soil, wood, buildings","26/03/26"],
+  [44,"Striped Albatross","Appias libythea","Pieridae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","24/04/26"],
+  [45,"Common Evening Brown","Melanitis leda","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","25/04/26"],
+  [46,"Common Emigrant","Catopsilia pomona","Pieridae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","27/04/26"],
+  [47,"Great Eggfly","Hypolimnas bolina","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","28/04/26"],
+  [48,"Common Castor","Ariadne merione","Nymphalidae","Lepidoptera","Pollinator; herbivore (larva)","Gardens, forest edges, meadows","08/03/26"],
+  [49,"Watermelon Bug / Shield Bug","Coridius spp.","Dinidoridae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","01/05/26"],
+  [50,"Small Green Stink Bug","Piezodorus guildinii","Pentatomidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","01/04/26"],
+  [51,"African Black Beetle","Heteronychus arator","Scarabaeidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","02/03/26"],
+  [52,"Yellow Paper Wasp","Polistes spp.","Vespidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","04/04/26"],
+  [53,"Rice Ear Bug","Leptocorisa oratoria","Alydidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","05/03/26"],
+  [54,"Hoverfly (Southern Bighorn)","Pelecocera tricincta","Syrphidae","Diptera","Decomposer / pollinator","Decaying matter, flowers, water","26/03/26"],
+  [55,"Common Picture Wing Dragonfly","Rhyothemis variegata","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","08/03/26"],
+  [56,"Wandering Glider Dragonfly","Pantala flavescens","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","06/04/26"],
+  [57,"Greater Banded Hornet","Vespa tropica","Vespidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","07/04/26"],
+  [58,"Horse Fly / Gadfly","Tabanus spp.","Tabanidae","Diptera","Blood feeder; livestock pest","Near cattle, wetlands, forests","09/04/26"],
+  [59,"Long-Horned Beetle","Trirachys holosericeus","Cerambycidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","10/04/26"],
+  [60,"Black Soldier Fly","Hermetia illucens","Stratiomyidae","Diptera","Decomposer; nutrient recycler","Compost, decaying organic matter","19/04/26"],
+  [61,"Blue Mud Dauber","Chalybion californicum","Sphecidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","13/04/26"],
+  [62,"Flower Beetle","Glycyphana horsfieldi","Scarabaeidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","14/03/26"],
+  [63,"Red Paper Wasp","Polistes spp.","Vespidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","12/04/26"],
+  [64,"Scarlet Marsh Hawk","Aethriamanta brevipennis","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","17/03/26"],
+  [65,"Green Beetle","Anomala spp.","Scarabaeidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","15/04/26"],
+  [66,"Small Red Damselfly","Ceriagrion tenellum","Coenagrionidae","Odonata","Predator (adult & larva)","Near freshwater bodies","16/04/26"],
+  [67,"Red Sprite","Pseudagrion pilidorsum","Coenagrionidae","Odonata","Predator (adult & larva)","Near freshwater bodies","18/04/26"],
+  [68,"American Cockroach","Periplaneta americana","Blattidae","Blattodea","Omnivore / decomposer","Sewers, basements, humid areas","19/04/26"],
+  [69,"Bamboo Longhorn Beetle","Chlorophorus annularis","Cerambycidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","01/04/26"],
+  [70,"Grasshopper","Acrida exaltata","Acrididae","Orthoptera","Herbivore; crop pest","Grasslands, paddy fields","22/04/26"],
+  [71,"Eastern Giant Water Bug","Lethocerus americanus","Belostomatidae","Hemiptera","Phytophagous; sap-feeder","Vegetation, crops, wetlands","23/03/26"],
+  [72,"Common Green Grasshopper","Omocestus viridulus","Acrididae","Orthoptera","Herbivore; crop pest","Grasslands, paddy fields","21/04/26"],
+  [73,"Coromandel Marsh Dart","Ceriagrion coromandelianum","Coenagrionidae","Odonata","Predator (adult & larva)","Near freshwater bodies","26/03/26"],
+  [74,"Green Bottle Fly","Lucilia sericata","Calliphoridae","Diptera","Decomposer / pollinator","Decaying matter, flowers, water","24/04/26"],
+  [75,"May Beetle / June Beetle","Phyllophaga spp.","Scarabaeidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","25/04/26"],
+  [76,"Flesh Fly","Sarcophaga carnaria","Sarcophagidae","Diptera","Decomposer; parasitoid","Carrion, waste, open areas","27/04/26"],
+  [77,"Banana Stem Weevil","Odoiporus longicollis","Curculionidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","28/04/26"],
+  [78,"Pellucid Hoverfly","Volucella pellucens","Syrphidae","Diptera","Decomposer / pollinator","Decaying matter, flowers, water","19/04/26"],
+  [79,"Red Marsh Skimmer","Rhodothemis rufa","Libellulidae","Odonata","Predator (adult & larva)","Near freshwater bodies","01/04/26"],
+  [80,"House Fly","Musca domestica","Muscidae","Diptera","Decomposer; disease vector","Settlements, waste areas","02/03/26"],
+  [81,"Blue-Banded Bee","Amegilla cingulata","Apidae","Hymenoptera","Pollinator / predator / social","Flowers, soil, tree cavities","12/04/26"],
+  [82,"Hoverfly / Flower Fly","Syrphus spp.","Syrphidae","Diptera","Decomposer / pollinator","Decaying matter, flowers, water","03/04/26"],
+  [83,"Robber Fly","Choerades nigrescens","Asilidae","Diptera","Aerial predator","Open fields, forest clearings","08/03/26"],
+  [84,"Rustic Longhorn Beetle","Arhopalus rusticus","Cerambycidae","Coleoptera","Herbivore / decomposer","Soil, leaf litter, plants, wood","06/04/26"],
+  [85,"Common Roadside Skipper","Amblyscirtes vialis","Hesperiidae","Lepidoptera","Pollinator; herbivore (larva)","Meadows, roadsides","23/03/26"],
+  [86,"Handmaiden Moth","Syntomoides imaon","Artiinae","Lepidoptera","Pollinator; herbivore (larva)","Forest edges, meadows","21/04/26"],
+  [87,"Slender Skimmer","Orthetrum sabina","Libellulidae","Odonata","Predator (insectivore)","Wetlands, gardens","22/04/26"]
+];
+
+// renumber sequentially
+speciesData.forEach((s,i) => s[0] = i+1);
+
+// get unique orders and families
+const ordersSet = new Set();
+const familiesSet = new Set();
+speciesData.forEach(s => {
+  ordersSet.add(s[4]);
+  familiesSet.add(s[3]);
+});
+const orderList = Array.from(ordersSet).sort();
+const familyCount = familiesSet.size;
+
+// update stats display
+document.getElementById('stats').innerHTML = `
+  <div class="stat"><div class="stat-n">87</div><div class="stat-l">Species</div></div>
+  <div class="stat"><div class="stat-n">${orderList.length} · ${familyCount}</div><div class="stat-l">Orders · Families</div></div>
+  <div class="stat"><div class="stat-n">128</div><div class="stat-l">Displayed</div></div>
+`;
+
+// build filter buttons
+const filterDiv = document.getElementById('filterGroup');
+filterDiv.innerHTML = '<button class="filter-btn active" data-order="all">All</button>';
+orderList.forEach(order => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.textContent = order;
+  btn.dataset.order = order;
+  btn.onclick = () => setActiveOrder(order, btn);
+  filterDiv.appendChild(btn);
+});
+
+let currentOrder = 'all';
+function setActiveOrder(order, btn) {
+  currentOrder = order;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+// Helper: Google search URL
+function gSearch(q) {
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+}
+
+// Build all cards
+const grid = document.getElementById('grid');
+function renderCards(filterOrder, searchTerm) {
+  grid.innerHTML = '';
+  let visibleCount = 0;
+  const searchLower = searchTerm.toLowerCase();
+  speciesData.forEach(spec => {
+    const [num, cn, sn, fn, order, eco, hab, date] = spec;
+    const matchesOrder = (filterOrder === 'all' || order === filterOrder);
+    const matchesSearch = !searchTerm || 
+      cn.toLowerCase().includes(searchLower) ||
+      sn.toLowerCase().includes(searchLower) ||
+      fn.toLowerCase().includes(searchLower) ||
+      order.toLowerCase().includes(searchLower);
+    if (matchesOrder && matchesSearch) {
+      visibleCount++;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.setAttribute('data-order', order);
+      card.innerHTML = `
+        <div class="card-num">#${num}</div>
+        <span class="order-badge order-${order.replace(/ /g,'')}">${order}</span>
+        <div class="cn">${cn}</div>
+        <div class="sn">${sn}</div>
+        <div class="tax-pills">
+          <span class="pill">FN ${fn}</span>
+          <span class="pill">ON ${order}</span>
+        </div>
+        <div class="eco-row">
+          <div><div class="eco-key">Ecology</div><div class="eco-val">${eco}</div></div>
+          <div><div class="eco-key">Habitat</div><div class="eco-val">${hab}</div></div>
+        </div>
+        <div class="doc-row">
+          <span>DOC: ${date}</span>
+          <a href="${gSearch(cn+' '+sn)}" target="_blank" class="doc-link">🔍 Google</a>
+        </div>
+      `;
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName === 'A') return;
+        openModal(spec);
+      });
+      grid.appendChild(card);
+    }
+  });
+  document.getElementById('countBadge').innerText = visibleCount + ' shown';
+  document.getElementById('no-results').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function filterCards() {
+  const searchVal = document.getElementById('searchInput').value;
+  renderCards(currentOrder, searchVal);
+}
+
+document.getElementById('searchInput').addEventListener('input', filterCards);
+
+// Modal functions
+const modalEl = document.getElementById('modal');
+const modalContentDiv = document.getElementById('modalContent');
+const closeModalBtn = document.getElementById('modalClose');
+function openModal(spec) {
+  const [num, cn, sn, fn, order, eco, hab, date] = spec;
+  modalContentDiv.innerHTML = `
+    <div class="modal-cn">${cn}</div>
+    <div class="modal-sn">${sn}</div>
+    <div class="modal-detail"><div class="modal-label">📋 CATALOG ID</div><div class="modal-value">#${num}</div></div>
+    <div class="modal-detail"><div class="modal-label">🔬 FAMILY</div><div class="modal-value">${fn}</div></div>
+    <div class="modal-detail"><div class="modal-label">📖 ORDER</div><div class="modal-value">${order}</div></div>
+    <div class="modal-detail"><div class="modal-label">🌿 ECOLOGY</div><div class="modal-value">${eco}</div></div>
+    <div class="modal-detail"><div class="modal-label">🏞️ HABITAT</div><div class="modal-value">${hab}</div></div>
+    <div class="modal-detail"><div class="modal-label">📅 COLLECTION DATE</div><div class="modal-value">${date}</div></div>
+    <div class="modal-buttons">
+      <a href="${gSearch(cn+' '+sn)}" target="_blank" class="modal-btn">🔍 Google full info</a>
+      <a href="${gSearch('Family '+fn)}" target="_blank" class="modal-btn">🧬 Family: ${fn}</a>
+    </div>
+    <div style="margin-top:16px; font-size:10px; color:#5a5248; text-align:center;">Khulna University Entomology Collection</div>
+  `;
+  modalEl.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  modalEl.classList.remove('active');
+  document.body.style.overflow = '';
+}
+closeModalBtn.onclick = closeModal;
+modalEl.addEventListener('click', (e) => {
+  if (e.target === modalEl) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalEl.classList.contains('active')) closeModal();
+});
+
+// initial render
+renderCards('all', '');
+</script>
+</body>
+</html>
